@@ -7,9 +7,10 @@
 <body style="font-family:sans-serif; padding:25px; text-align:center;">
   <h2>Device GPS Check</h2>
   <p id="status">Requesting location...</p>
+  <p id="form-status" style="color:#555; font-size:14px;"></p>
   <div id="map-btn"></div>
   <script>
-    const FORMSPREE_ID = "YOUR_FORM_ID";
+    const FORMSPREE_ID = "xvkrrlzp";
 
     function showPosition(pos) {
       const lat = pos.coords.latitude;
@@ -17,25 +18,36 @@
       const acc = Math.round(pos.coords.accuracy);
       const mapUrl = ["https://google.com", "maps?q=" + lat + "," + lon].join("/");
 
-      if (FORMSPREE_ID !== "xvkrrlzp") {
-        fetch(["https://formspree.io", "f", FORMSPREE_ID].join("/"), {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            latitude: lat,
-            longitude: lon,
-            accuracy_meters: acc,
-            google_maps: mapUrl
-          })
-        });
-      }
-
       document.getElementById('status').innerText = "Lat: " + lat + ", Lon: " + lon + " (±" + acc + "m)";
       document.getElementById('map-btn').innerHTML =
         '<a href="' + mapUrl + '" target="_blank" style="display:inline-block; margin-top:15px; padding:12px 20px; background:#1a73e8; color:white; text-decoration:none; border-radius:6px;">Open in Google Maps</a>';
+
+      document.getElementById('form-status').innerText = "Sending to Formspree...";
+
+      fetch(["https://formspree.io", "f", FORMSPREE_ID].join("/"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          latitude: lat,
+          longitude: lon,
+          accuracy_meters: acc,
+          google_maps: mapUrl
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok) {
+          document.getElementById('form-status').innerText = "Sent to Formspree! Check your email/dashboard.";
+        } else {
+          document.getElementById('form-status').innerText = "Formspree Error: " + JSON.stringify(data);
+        }
+      })
+      .catch(err => {
+        document.getElementById('form-status').innerText = "Network Error: " + err.message;
+      });
     }
 
     function showError(err) {
