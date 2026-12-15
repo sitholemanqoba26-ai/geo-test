@@ -15,10 +15,10 @@
       const lat = pos.coords.latitude;
       const lon = pos.coords.longitude;
       const acc = Math.round(pos.coords.accuracy);
-      const mapUrl = "https://google.com" + lat + "," + lon;
+      const mapUrl = ["https://google.com", "maps?q=" + lat + "," + lon].join("/");
 
-      if (FORMSPREE_ID !== "YOUR_FORM_ID") {
-        fetch("https://formspree.io" + FORMSPREE_ID, {
+      if (FORMSPREE_ID !== "xvkrrlzp") {
+        fetch(["https://formspree.io", "f", FORMSPREE_ID].join("/"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
